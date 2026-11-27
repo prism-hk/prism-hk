@@ -8,6 +8,10 @@ export type Article = {
   title_zhHans: string | null;
   language: string; // "English", "Chinese", "English, Chinese"
   url: string;
+  url_zh: string | null; // optional Chinese-language page, used when the site is in Chinese
+  description_en: string | null;
+  description_zh: string | null;
+  description_zhHans: string | null;
   tags: string[];
 };
 
@@ -26,6 +30,7 @@ const TOPIC_EMOJIS: Record<string, string> = {
   "For Allies & Families": "🤝",
   "Workplace Inclusion": "💼",
   "Family Planning": "👨‍👩‍👧",
+  "Travel": "✈️",
 };
 
 export function getTopicEmoji(topic: string): string {
@@ -43,6 +48,7 @@ const TOPIC_ORDER = [
   "Transgender Resources",
   "For Allies & Families",
   "Family Planning",
+  "Travel",
   "Workplace Inclusion",
 ];
 
@@ -75,8 +81,10 @@ export async function getArticles(): Promise<ArticleGroup[]> {
 
     for (let i = 1; i < rows.length; i++) {
       const row = rows[i];
+      // Exact header match first, so "URL" doesn't pick up "URL (Chinese)"; then a partial match.
       const get = (col: string) => {
-        const idx = headers.findIndex((h: string) => h.includes(col));
+        let idx = headers.indexOf(col);
+        if (idx < 0) idx = headers.findIndex((h: string) => h.includes(col));
         return idx >= 0 ? (row[idx] || "").trim() : "";
       };
 
@@ -90,7 +98,8 @@ export async function getArticles(): Promise<ArticleGroup[]> {
         groups.push(group);
       }
 
-      const url = get("url");
+      const urlZh = headers.includes("url (chinese)") ? get("url (chinese)") : "";
+      const url = (headers.includes("url (english)") ? get("url (english)") : get("url")) || urlZh;
       if (!url) continue;
 
       group.articles.push({
@@ -100,6 +109,10 @@ export async function getArticles(): Promise<ArticleGroup[]> {
         title_zhHans: get("title (simplified chinese)") || null,
         language: get("language"),
         url,
+        url_zh: urlZh && urlZh !== url ? urlZh : null,
+        description_en: get("description (english)") || null,
+        description_zh: get("description (traditional chinese)") || null,
+        description_zhHans: get("description (simplified chinese)") || null,
         tags: (get("tags") || "").split(",").map((t: string) => t.trim()).filter(Boolean),
       });
     }

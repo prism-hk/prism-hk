@@ -15,6 +15,7 @@ const TOPIC_LABELS: Record<string, { en: string; zh: string; zhHans: string }> =
   "For Allies & Families": { en: "For Allies & Families", zh: "支持者及家庭", zhHans: "支持者及家庭" },
   "Workplace Inclusion": { en: "Workplace Inclusion", zh: "職場共融", zhHans: "职场共融" },
   "Family Planning": { en: "Family Planning", zh: "家庭計劃", zhHans: "家庭计划" },
+  "Travel": { en: "Travel", zh: "旅遊", zhHans: "旅游" },
 };
 
 function getTopicLabel(topic: string, language: Language): string {
@@ -70,12 +71,27 @@ const TOPIC_DESCRIPTIONS: Record<string, { en: string; zh: string; zhHans: strin
     zh: "LGBTQ+ 家庭計劃及育兒資源。",
     zhHans: "LGBTQ+ 家庭计划及育儿资源。",
   },
+  "Travel": {
+    en: "LGBTQ+ travel safety and guides, in Hong Kong and abroad.",
+    zh: "香港及海外的 LGBTQ+ 旅遊安全資訊及指南。",
+    zhHans: "香港及海外的 LGBTQ+ 旅游安全资讯及指南。",
+  },
 };
 
 function getArticleTitle(article: Article, language: Language): string {
   if (language === "zh") return article.title_zh || article.title_en;
   if (language === "zh-Hans") return article.title_zhHans || article.title_zh || article.title_en;
   return article.title_en;
+}
+
+function getArticleUrl(article: Article, language: Language): string {
+  return isZh(language) && article.url_zh ? article.url_zh : article.url;
+}
+
+function getArticleDescription(article: Article, language: Language): string | null {
+  if (language === "zh") return article.description_zh || article.description_en;
+  if (language === "zh-Hans") return article.description_zhHans || article.description_zh || article.description_en;
+  return article.description_en;
 }
 
 function isArticleRelevant(article: Article, language: Language): boolean {
@@ -130,21 +146,28 @@ export default function ResourcesClient({ groups = [] }: { groups?: ArticleGroup
                         : "Resources coming soon"}
                     </p>
                   )}
-                  {articlesToShow.map((article, i) => (
+                  {articlesToShow.map((article, i) => {
+                    const description = getArticleDescription(article, language);
+                    return (
                     <a
                       key={i}
-                      href={article.url}
+                      href={getArticleUrl(article, language)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 group"
+                      className={`flex gap-2 group ${description ? "items-start" : "items-center"}`}
                     >
                       <span className="text-[#7B68EE] shrink-0">
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                         </svg>
                       </span>
-                      <span className="text-sm text-[#1E1B3A] group-hover:text-[#7B68EE] transition-colors">
-                        {getArticleTitle(article, language)}
+                      <span className="min-w-0">
+                        <span className="block text-sm text-[#1E1B3A] group-hover:text-[#7B68EE] transition-colors">
+                          {getArticleTitle(article, language)}
+                        </span>
+                        {description && (
+                          <span className="block text-xs text-[#6B6890] mt-0.5">{description}</span>
+                        )}
                       </span>
                       {article.language && !article.language.toLowerCase().includes("english") && !article.language.toLowerCase().includes("chinese") ? null : (
                         <span className="text-[10px] text-[#6B6890] shrink-0">
@@ -152,7 +175,8 @@ export default function ResourcesClient({ groups = [] }: { groups?: ArticleGroup
                         </span>
                       )}
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
