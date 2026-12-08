@@ -5,6 +5,7 @@ import { type PrismEvent } from "@/lib/events";
 import { useLanguage } from "@/lib/LanguageContext";
 import { isZh, type Language } from "@/lib/i18n";
 import { translateTag } from "@/lib/tagTranslations";
+import ExternalLinkNotice from "@/components/ExternalLinkNotice";
 
 function getEventName(event: PrismEvent, language: Language): string {
   if (language === "zh") return event.name_zh || event.name_en;
@@ -345,14 +346,12 @@ export default function EventPanel({
 
           {/* CTA */}
           {event.link && (
-            <a
+            <ExternalLinkNotice
               href={event.link}
-              target="_blank"
-              rel="noopener noreferrer"
               className="block w-full text-center px-6 py-3 rounded-xl bg-gradient-to-r from-[#7B68EE] to-[#E879F9] text-white font-semibold text-sm shadow-md hover:shadow-lg transition-[transform,box-shadow] hover:scale-[1.01] active:scale-[0.96]"
             >
               {isZh(language) ? "了解更多 / 報名" : "Learn More / RSVP"} →
-            </a>
+            </ExternalLinkNotice>
           )}
 
           {eventDate && (
