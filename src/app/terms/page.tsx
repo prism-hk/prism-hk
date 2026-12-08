@@ -1,5 +1,4 @@
 import LegalDocument from "@/components/LegalDocument";
-import { TERMS } from "@/lib/legal/terms";
 
 export const metadata = {
   title: "Terms of Service | PRISM HK 服務條款",
@@ -7,5 +6,5 @@ export const metadata = {
 };
 
 export default function TermsPage() {
-  return <LegalDocument title="Terms of Service" sections={TERMS} />;
+  return <LegalDocument title="Terms of Service" />;
 }
