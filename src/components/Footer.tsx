@@ -167,9 +167,15 @@ export default function Footer() {
           <p className="text-xs text-[#6B6890]">
             {t("footerWavelength", language)}
           </p>
-          <p className="text-xs text-[#6B6890]">
-            &copy; {new Date().getFullYear()} PRISM HK
-          </p>
+          <div className="flex items-center gap-4 text-xs text-[#6B6890]">
+            <Link href="/legal#privacy" className="hover:text-[#7B68EE] transition-colors">
+              {language === "zh-Hans" ? "私隐政策" : language === "zh" ? "私隱政策" : "Privacy"}
+            </Link>
+            <Link href="/legal#terms" className="hover:text-[#7B68EE] transition-colors">
+              {language === "zh-Hans" ? "服务条款" : language === "zh" ? "服務條款" : "Terms"}
+            </Link>
+            <span>&copy; {new Date().getFullYear()} PRISM HK</span>
+          </div>
         </div>
       </div>
     </footer>
