@@ -132,6 +132,17 @@ export default function Footer() {
                 : (language === "zh-Hans" ? "订阅" : language === "zh" ? "訂閱" : "Subscribe")}
             </button>
           </form>
+          <p className="text-[11px] leading-snug text-[#6B6890] mt-2">
+            {language === "zh-Hans"
+              ? "订阅即表示你同意 PRISM 使用你的电邮地址发送有关活动、社区资源及 PRISM 消息的通讯。你可随时免费取消订阅。详情请参阅"
+              : language === "zh"
+                ? "訂閱即表示你同意 PRISM 使用你的電郵地址發送有關活動、社區資源及 PRISM 消息的通訊。你可隨時免費取消訂閱。詳情請參閱"
+                : "By subscribing, you agree that PRISM may use your email address to send newsletters about events, community resources and PRISM. You can unsubscribe at any time, free of charge. See our "}
+            <Link href="/privacy" className="underline hover:text-[#7B68EE]">
+              {language === "zh-Hans" ? "私隐政策" : language === "zh" ? "私隱政策" : "Privacy Policy"}
+            </Link>
+            {language === "en" || language === "both" ? "." : "。"}
+          </p>
           {subscribeStatus === "success" && (
             <p className="text-xs text-[#059669] mt-2">
               {language === "zh-Hans" ? "订阅成功！感谢你加入 PRISM 通讯 🫶" : language === "zh" ? "訂閱成功！感謝你加入 PRISM 通訊 🫶" : "Subscribed! Thanks for joining PRISM 🫶"}
@@ -167,9 +178,15 @@ export default function Footer() {
           <p className="text-xs text-[#6B6890]">
             {t("footerWavelength", language)}
           </p>
-          <p className="text-xs text-[#6B6890]">
-            &copy; {new Date().getFullYear()} PRISM HK
-          </p>
+          <div className="flex items-center gap-4 text-xs text-[#6B6890]">
+            <Link href="/privacy" className="hover:text-[#7B68EE] transition-colors">
+              {language === "zh-Hans" ? "私隐政策" : language === "zh" ? "私隱政策" : "Privacy"}
+            </Link>
+            <Link href="/terms" className="hover:text-[#7B68EE] transition-colors">
+              {language === "zh-Hans" ? "服务条款" : language === "zh" ? "服務條款" : "Terms"}
+            </Link>
+            <span>&copy; {new Date().getFullYear()} PRISM HK</span>
+          </div>
         </div>
       </div>
     </footer>
