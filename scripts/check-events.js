@@ -23,7 +23,11 @@ require("dotenv").config({ path: require("path").join(__dirname, "..", ".env.loc
 const { google } = require("googleapis");
 
 const SHEET_ID = process.env.GOOGLE_SHEET_ID || "1zKolQNmY8g_oDPBPiiQLmFeNC6KFmz7xXCNgBvAtWhY";
-const API_KEY = "AIzaSyAruoZCvwELngTPpym_qncSAOmIv_S3pNk";
+const API_KEY = process.env.GOOGLE_SHEETS_API_KEY;
+if (!API_KEY) {
+  console.error("Missing GOOGLE_SHEETS_API_KEY. Add it to .env.local (see .env.local.example).");
+  process.exit(1);
+}
 
 function getSheetsWriteClient() {
   const b64 = process.env.GOOGLE_SHEETS_SERVICE_ACCOUNT_B64;
