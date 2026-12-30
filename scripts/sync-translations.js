@@ -9,14 +9,16 @@
  * - src/lib/categories.ts (category zh/zhHans names)
  *
  * Usage: node scripts/sync-translations.js
+ * Needs GOOGLE_SHEETS_API_KEY (environment or .env.local). Without it, nothing is changed.
  */
 
+require("dotenv").config({ path: require("path").join(__dirname, "..", ".env.local") });
 const fs = require("fs");
 const path = require("path");
 const { Converter } = require("opencc-js");
 
 const SHEET_ID = "1zKolQNmY8g_oDPBPiiQLmFeNC6KFmz7xXCNgBvAtWhY";
-const API_KEY = process.env.GOOGLE_SHEETS_API_KEY || "AIzaSyAruoZCvwELngTPpym_qncSAOmIv_S3pNk";
+const API_KEY = process.env.GOOGLE_SHEETS_API_KEY;
 const TAB = "Translations";
 
 // Auto-convert Traditional (HK) → Simplified when zhHans is missing.
@@ -187,6 +189,12 @@ function updateI18n(uiEntries) {
 }
 
 async function main() {
+  if (!API_KEY) {
+    // This runs on every build, so keep the committed translations instead of failing.
+    console.warn("⚠️  GOOGLE_SHEETS_API_KEY is not set. Skipping translation sync and using the translations already in the repo.");
+    return;
+  }
+
   console.log("Fetching translations from Google Sheet...");
   const rows = await fetchSheet();
   console.log(`  Found ${rows.length - 1} rows\n`);
